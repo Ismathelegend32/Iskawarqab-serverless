@@ -1,0 +1,21 @@
+{
+  "version": 2,
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index.js"
+    },
+    {
+      "source": "/users/(.*)",
+      "destination": "/api/index.js"
+    },
+    {
+      "source": "/catagory/(.*)",
+      "destination": "/api/index.js"
+    },
+    {
+      "source": "/transection/(.*)",
+      "destination": "/api/index.js"
+    }
+  ]
+}
