@@ -346,23 +346,19 @@ const ReceiptGenerator = ({ currentUser }) => {
             {/* Statement Header Branding */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16 }}>
               <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <div
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <img
+                    src="/favicon.svg"
+                    alt="Iskawarqab Official Logo"
                     style={{
-                      width: 44,
-                      height: 44,
+                      width: 52,
+                      height: 52,
                       borderRadius: 14,
-                      backgroundColor: '#4ade80',
-                      color: '#06110c',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontSize: 22,
-                      fontWeight: 900,
+                      boxShadow: '0 0 16px rgba(74, 222, 128, 0.4)',
+                      objectFit: 'contain',
+                      flexShrink: 0,
                     }}
-                  >
-                    IK
-                  </div>
+                  />
                   <div>
                     <h2 className="printable-text" style={{ fontSize: 24, fontWeight: 900, color: '#ffffff', margin: 0, letterSpacing: '-0.02em' }}>
                       ISKAWARQAB
@@ -371,9 +367,10 @@ const ReceiptGenerator = ({ currentUser }) => {
                   </div>
                 </div>
                 <div className="printable-text" style={{ color: '#bccabb', fontSize: 12, marginTop: 8 }}>
-                  Personal Finance & Cash Flow Management
+                  Personal Finance & Cash Flow Management Platform
                 </div>
               </div>
+
 
               <div style={{ textAlign: 'right' }}>
                 <Tag color="gold" style={{ fontSize: 13, fontWeight: 800, padding: '4px 12px', borderRadius: 8 }}>
