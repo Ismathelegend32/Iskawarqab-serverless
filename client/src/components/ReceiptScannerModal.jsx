@@ -142,29 +142,34 @@ const ReceiptScannerModal = ({ visible, onClose, currentUser, categories = [], o
   return (
     <Modal
       title={
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#4ade80' }}>
-          <CameraOutlined style={{ fontSize: 22 }} />
-          <span style={{ fontWeight: 800, fontSize: 18 }}>Scan Receipt (AI)</span>
-          <Tag color="blue" style={{ borderRadius: 10, marginLeft: 8, fontWeight: 700 }}>
-            Gemma 4 / Nemotron 3 Nano Omni
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, color: '#4ade80' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <CameraOutlined style={{ fontSize: 20 }} />
+            <span style={{ fontWeight: 800, fontSize: 'clamp(15px, 4vw, 18px)' }}>Scan Receipt (AI)</span>
+          </div>
+          <Tag color="blue" style={{ borderRadius: 10, margin: 0, fontWeight: 700, fontSize: 11 }}>
+            AI OCR Vision
           </Tag>
         </div>
       }
       open={visible}
       onCancel={handleResetAndClose}
       footer={null}
-      width={700}
+      width={680}
+      style={{ maxWidth: '95vw', top: 20, paddingBottom: 20 }}
+      styles={{ body: { maxHeight: '82vh', overflowY: 'auto', padding: '12px 8px' } }}
       destroyOnHidden
     >
-      <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 16 }}>
-        {/* ── Step 1 & 2: Upload + Scan ── */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 8 }}>
+        {/* ── Step 1 & 2: Upload + Scan Dropzone ── */}
         <Card
           style={{
-            borderRadius: 18,
+            borderRadius: 16,
             border: '2px dashed #234532',
             textAlign: 'center',
             background: '#06110c',
           }}
+          styles={{ body: { padding: '16px 12px' } }}
         >
           <Upload
             listType="picture-card"
@@ -174,35 +179,44 @@ const ReceiptScannerModal = ({ visible, onClose, currentUser, categories = [], o
             maxCount={1}
             accept="image/*"
             showUploadList={{ showRemoveIcon: true }}
+            style={{ width: '100%', display: 'flex', justifyContent: 'center' }}
           >
             {fileList.length === 0 && (
-              <div style={{ color: '#bccabb', padding: 12 }}>
-                <CameraOutlined style={{ fontSize: 32, color: '#4ade80' }} />
-                <div style={{ marginTop: 8, fontWeight: 700, color: '#dde5da' }}>
-                  Click / Drag — Dooro Risiidka
+              <div style={{ color: '#bccabb', padding: '16px 8px', width: '100%' }}>
+                <CameraOutlined style={{ fontSize: 36, color: '#4ade80' }} />
+                <div style={{ marginTop: 10, fontWeight: 700, color: '#dde5da', fontSize: 14 }}>
+                  Ka qaad Sawir / Dooro Risiidka
                 </div>
-                <span style={{ fontSize: 11, color: '#869486' }}>JPEG · PNG · WEBP</span>
+                <div style={{ fontSize: 12, color: '#869486', marginTop: 4 }}>
+                  Taabo si aad Camera ama Gallery uga doorato
+                </div>
+                <Tag color="success" style={{ marginTop: 8, borderRadius: 8, fontSize: 10 }}>
+                  JPEG · PNG · WEBP
+                </Tag>
               </div>
             )}
           </Upload>
 
           {imageBase64 && !parsedData && (
-            <div style={{ marginTop: 14 }}>
+            <div style={{ marginTop: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
               <Button
                 type="primary"
                 icon={<ScanOutlined />}
                 loading={loading}
                 onClick={handleScanReceipt}
                 size="large"
+                block
                 style={{
+                  height: 48,
                   borderRadius: 12,
                   backgroundColor: '#4ade80',
                   color: '#06110c',
                   fontWeight: 800,
-                  boxShadow: '0 0 20px rgba(74,222,128,0.3)',
+                  fontSize: 15,
+                  boxShadow: '0 0 20px rgba(74,222,128,0.35)',
                 }}
               >
-                {loading ? 'AI OCR Scanning...' : 'Scan & Extract Receipt Info'}
+                {loading ? 'AI OCR Vision Scanning...' : '🔍 Scan & Extract Risiidka'}
               </Button>
             </div>
           )}
@@ -212,30 +226,41 @@ const ReceiptScannerModal = ({ visible, onClose, currentUser, categories = [], o
         {parsedData && (
           <Card
             title={
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#ffffff' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#ffffff', fontSize: 14 }}>
                   <CheckCircleFilled style={{ color: '#4ade80' }} />
-                  <span style={{ fontWeight: 800 }}>Auto-fill — Editable Transaction</span>
+                  <span style={{ fontWeight: 800 }}>Auto-fill Transaction</span>
                 </div>
-                <Tag color="success" style={{ fontWeight: 800, borderRadius: 10 }}>
+                <Tag color="success" style={{ fontWeight: 800, borderRadius: 10, margin: 0, fontSize: 11 }}>
                   <EditOutlined /> Edit & Verify
                 </Tag>
               </div>
             }
-            style={{ borderRadius: 18, border: '1px solid rgba(74,222,128,0.3)', background: 'rgba(14,21,15,0.95)' }}
+            style={{ borderRadius: 16, border: '1px solid rgba(74,222,128,0.3)', background: 'rgba(14,21,15,0.95)' }}
+            styles={{ body: { padding: '14px 12px' } }}
           >
-            <div style={{ color: '#bccabb', fontSize: 12, marginBottom: 14 }}>
-              ✏️ <em>Waad beddeli kartaa qiimaha ama magaca risiidka ka hor kaydinta:</em>
+            <div style={{ color: '#bccabb', fontSize: 12, marginBottom: 12 }}>
+              ✏️ <em>Xogta AI-gu soo saaray waad sixi kartaa intaadan kaydin:</em>
             </div>
 
-            {/* Editable Fields Grid */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 14, marginBottom: 16 }}>
+            {/* Editable Fields Responsive Grid (1 col on mobile, 2 cols on tablet/desktop) */}
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                gap: 12,
+                marginBottom: 14,
+              }}
+            >
               <div>
-                <div style={{ fontSize: 11, color: '#bccabb', fontWeight: 700, marginBottom: 4 }}>TITLE / MERCHANT</div>
+                <div style={{ fontSize: 11, color: '#bccabb', fontWeight: 700, marginBottom: 4 }}>
+                  TITLE / MERCHANT
+                </div>
                 <Input
                   value={editTitle}
                   onChange={(e) => setEditTitle(e.target.value)}
                   size="large"
+                  placeholder="Magaca ganacsiga / meesha"
                   style={{
                     borderRadius: 10,
                     backgroundColor: '#06110c',
@@ -247,7 +272,9 @@ const ReceiptScannerModal = ({ visible, onClose, currentUser, categories = [], o
               </div>
 
               <div>
-                <div style={{ fontSize: 11, color: '#4ade80', fontWeight: 700, marginBottom: 4 }}>AMOUNT ($) — EDITABLE</div>
+                <div style={{ fontSize: 11, color: '#4ade80', fontWeight: 700, marginBottom: 4 }}>
+                  AMOUNT ($) — EDITABLE
+                </div>
                 <InputNumber
                   value={editAmount}
                   onChange={(val) => setEditAmount(val || 0)}
@@ -268,7 +295,9 @@ const ReceiptScannerModal = ({ visible, onClose, currentUser, categories = [], o
               </div>
 
               <div>
-                <div style={{ fontSize: 11, color: '#bccabb', fontWeight: 700, marginBottom: 4 }}>CATEGORY</div>
+                <div style={{ fontSize: 11, color: '#bccabb', fontWeight: 700, marginBottom: 4 }}>
+                  CATEGORY
+                </div>
                 <Select
                   value={editCategoryId}
                   onChange={(val) => setEditCategoryId(val)}
@@ -284,11 +313,14 @@ const ReceiptScannerModal = ({ visible, onClose, currentUser, categories = [], o
               </div>
 
               <div>
-                <div style={{ fontSize: 11, color: '#bccabb', fontWeight: 700, marginBottom: 4 }}>DATE</div>
+                <div style={{ fontSize: 11, color: '#bccabb', fontWeight: 700, marginBottom: 4 }}>
+                  DATE
+                </div>
                 <Input
                   value={editDate}
                   onChange={(e) => setEditDate(e.target.value)}
                   size="large"
+                  placeholder="YYYY-MM-DD"
                   style={{
                     borderRadius: 10,
                     backgroundColor: '#06110c',
@@ -300,27 +332,45 @@ const ReceiptScannerModal = ({ visible, onClose, currentUser, categories = [], o
               </div>
             </div>
 
-            {/* Extracted Items Breakdown Table */}
+            {/* Extracted Items Breakdown Table with horizontal scrolling on mobile */}
             {parsedData.items && parsedData.items.length > 0 && (
-              <div style={{ marginBottom: 16 }}>
-                <div style={{ fontSize: 12, color: '#bccabb', fontWeight: 700, marginBottom: 6 }}>
+              <div style={{ marginBottom: 14 }}>
+                <div style={{ fontSize: 11, color: '#bccabb', fontWeight: 700, marginBottom: 6 }}>
                   EXTRACTED RECEIPT LINE ITEMS:
                 </div>
-                <Table
-                  dataSource={parsedData.items}
-                  columns={itemColumns}
-                  rowKey={(row, i) => `${row.name}-${i}`}
-                  pagination={false}
-                  size="small"
-                />
+                <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+                  <Table
+                    dataSource={parsedData.items}
+                    columns={itemColumns}
+                    rowKey={(row, i) => `${row.name}-${i}`}
+                    pagination={false}
+                    size="small"
+                    style={{ minWidth: 260 }}
+                  />
+                </div>
               </div>
             )}
 
-            {/* Save Transaction Bar */}
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 12 }}>
+            {/* Save Transaction Bar (Mobile responsive buttons) */}
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                justifyContent: 'flex-end',
+                gap: 10,
+                marginTop: 14,
+              }}
+            >
               <Button
                 onClick={() => setParsedData(null)}
-                style={{ borderRadius: 10, borderColor: '#234532', color: '#bccabb' }}
+                size="large"
+                style={{
+                  flex: '1 1 100px',
+                  borderRadius: 10,
+                  borderColor: '#234532',
+                  color: '#bccabb',
+                  height: 44,
+                }}
               >
                 Rescan
               </Button>
@@ -331,10 +381,13 @@ const ReceiptScannerModal = ({ visible, onClose, currentUser, categories = [], o
                 onClick={handleSaveParsedTransaction}
                 icon={<CheckCircleFilled />}
                 style={{
+                  flex: '2 1 180px',
+                  height: 44,
                   borderRadius: 12,
                   backgroundColor: '#4ade80',
                   color: '#06110c',
                   fontWeight: 800,
+                  fontSize: 14,
                   boxShadow: '0 0 16px rgba(74,222,128,0.35)',
                 }}
               >
