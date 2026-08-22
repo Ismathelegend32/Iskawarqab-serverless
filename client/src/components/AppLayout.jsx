@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation, Outlet } from 'react-router-dom';
-import { Avatar, Badge, Button, Tooltip, Dropdown, Tag } from 'antd';
+import { Avatar, Dropdown, Tag, Drawer } from 'antd';
 import {
   DashboardOutlined,
   SwapOutlined,
@@ -12,7 +12,9 @@ import {
   LogoutOutlined,
   PlusOutlined,
   SafetyCertificateOutlined,
-  ThunderboltOutlined,
+  AppstoreOutlined,
+  RightOutlined,
+  CrownOutlined,
 } from '@ant-design/icons';
 import CloudinaryUploadModal from './CloudinaryUploadModal';
 import ProfileSecurityModal from './ProfileSecurityModal';
@@ -23,6 +25,7 @@ const AppLayout = ({ currentUser, onUpdateUserAvatar, onLogout }) => {
   const location = useLocation();
   const [uploadModalOpen, setUploadModalOpen] = useState(false);
   const [securityModalOpen, setSecurityModalOpen] = useState(false);
+  const [moreMenuOpen, setMoreMenuOpen] = useState(false);
 
   const isAdmin = currentUser?.role === 'admin';
 
@@ -33,8 +36,12 @@ const AppLayout = ({ currentUser, onUpdateUserAvatar, onLogout }) => {
     { key: '/categories', label: 'Categories', icon: <TagsOutlined /> },
     { key: '/analytics', label: 'Analytics', icon: <BarChartOutlined /> },
     { key: '/receipt-generator', label: 'Receipt Generator', icon: <PrinterOutlined /> },
-    ...(isAdmin ? [{ key: '/users', label: 'Users (Admin)', icon: <UserOutlined /> }] : []),
+    ...(isAdmin ? [
+      { key: '/users', label: 'Users (Admin)', icon: <UserOutlined /> },
+      { key: '/admin', label: '👑 Admin Super Panel', icon: <CrownOutlined style={{ color: '#facc15' }} /> },
+    ] : []),
   ];
+
 
   const userMenuItems = [
     {
@@ -66,72 +73,83 @@ const AppLayout = ({ currentUser, onUpdateUserAvatar, onLogout }) => {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', backgroundColor: '#06110C' }}>
-      {/* Mobile Top App Bar — Sticky Header */}
+      {/* ── Mobile Top App Bar (Sleek, Non-Overlapping Layout) ── */}
       <header
         className="mobile-header"
         style={{
           display: 'flex',
           justify: 'space-between',
           alignItems: 'center',
-          padding: '0 14px',
-          height: 60,
-          backgroundColor: 'rgba(14, 21, 15, 0.97)',
+          padding: '0 12px',
+          height: 62,
+          backgroundColor: 'rgba(14, 21, 15, 0.98)',
           backdropFilter: 'blur(20px)',
           WebkitBackdropFilter: 'blur(20px)',
           borderBottom: '1px solid #1a2c20',
           position: 'sticky',
           top: 0,
           zIndex: 200,
-          boxShadow: '0 2px 20px rgba(0,0,0,0.4)',
+          boxShadow: '0 2px 20px rgba(0,0,0,0.5)',
         }}
       >
-        {/* Left: Avatar + Dropdown */}
-        <Dropdown menu={{ items: userMenuItems }} trigger={['click']} placement="bottomLeft">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
-            <Avatar
-              size={36}
-              src={currentUser?.avatarUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80'}
-              icon={<UserOutlined />}
-              style={{ border: '2px solid #4ade80', flexShrink: 0 }}
-            />
-            <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.2 }}>
-              <span style={{ fontSize: 12, fontWeight: 700, color: '#4ade80', maxWidth: 90, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {currentUser?.name?.split(' ')[0] || 'User'}
-              </span>
-              {isAdmin && (
-                <Tag color="gold" style={{ fontSize: 9, margin: 0, padding: '0 4px', lineHeight: '13px', borderRadius: 4 }}>
-                  ADMIN
-                </Tag>
-              )}
-            </div>
-          </div>
-        </Dropdown>
-
-        {/* Center: Logo */}
-        <div style={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)' }}>
+        {/* Left: Brand Logo */}
+        <div style={{ display: 'flex', alignItems: 'center' }}>
           <Logo size="small" showTagline={false} onClick={() => navigate('/dashboard')} />
         </div>
 
-        {/* Right: Logout Button */}
-        <button
-          onClick={() => { if (onLogout) onLogout(); navigate('/login'); }}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 6,
-            padding: '8px 12px',
-            borderRadius: 10,
-            border: '1px solid rgba(255,180,171,0.3)',
-            backgroundColor: 'rgba(255,180,171,0.08)',
-            color: '#ffb4ab',
-            fontWeight: 700,
-            fontSize: 12,
-            cursor: 'pointer',
-          }}
-        >
-          <LogoutOutlined style={{ fontSize: 14 }} />
-          <span style={{ display: 'none' }} className="logout-label">Ka bax</span>
-        </button>
+        {/* Right: User Profile Pill + Red Logout Button */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <Dropdown menu={{ items: userMenuItems }} trigger={['click']} placement="bottomRight">
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 6,
+                padding: '4px 8px',
+                borderRadius: 20,
+                backgroundColor: 'rgba(74, 222, 128, 0.08)',
+                border: '1px solid rgba(74, 222, 128, 0.25)',
+                cursor: 'pointer',
+              }}
+            >
+              <Avatar
+                size={30}
+                src={currentUser?.avatarUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80'}
+                icon={<UserOutlined />}
+                style={{ border: '1px solid #4ade80', flexShrink: 0 }}
+              />
+              <span style={{ fontSize: 11, fontWeight: 700, color: '#4ade80', maxWidth: 75, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {currentUser?.name?.split(' ')[0] || 'User'}
+              </span>
+            </div>
+          </Dropdown>
+
+          {/* Prominent Red Logout Icon Button */}
+          <button
+            onClick={() => {
+              if (onLogout) onLogout();
+              navigate('/login');
+            }}
+            title="Ka bax (Logout)"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 4,
+              padding: '6px 10px',
+              borderRadius: 10,
+              border: '1px solid rgba(255,180,171,0.35)',
+              backgroundColor: 'rgba(255,180,171,0.12)',
+              color: '#ffb4ab',
+              fontWeight: 700,
+              fontSize: 11,
+              cursor: 'pointer',
+            }}
+          >
+            <LogoutOutlined style={{ fontSize: 14 }} />
+            <span>Logout</span>
+          </button>
+        </div>
       </header>
 
       <div style={{ display: 'flex', flex: 1, minWidth: 0 }}>
@@ -258,11 +276,34 @@ const AppLayout = ({ currentUser, onUpdateUserAvatar, onLogout }) => {
             width: '100%',
           }}
         >
+          {/* Global Super Admin Announcement Banner */}
+          {localStorage.getItem('iskawarqab_announcement') && (
+            <div
+              style={{
+                marginBottom: 20,
+                padding: '12px 18px',
+                borderRadius: 16,
+                backgroundColor: 'rgba(250, 204, 21, 0.12)',
+                border: '1px solid rgba(250, 204, 21, 0.35)',
+                color: '#fef08a',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 10,
+                fontWeight: 700,
+                fontSize: 14,
+                boxShadow: '0 4px 20px rgba(250, 204, 21, 0.1)',
+              }}
+            >
+              <span style={{ fontSize: 18 }}>📢</span>
+              <span>{localStorage.getItem('iskawarqab_announcement')}</span>
+            </div>
+          )}
           <Outlet />
         </main>
+
       </div>
 
-      {/* ── Mobile Bottom Navigation Bar (Pixel Perfect & Responsive) ── */}
+      {/* ── Mobile Bottom Navigation Bar (Complete: Dashboard, Transactions, FAB (+), Categories, More) ── */}
       <nav
         className="mobile-bottom-nav glass-panel"
         style={{
@@ -306,9 +347,9 @@ const AppLayout = ({ currentUser, onUpdateUserAvatar, onLogout }) => {
           </span>
         </button>
 
-        {/* 2. Receipt */}
+        {/* 2. Transactions */}
         <button
-          onClick={() => navigate('/receipt-generator')}
+          onClick={() => navigate('/transactions')}
           style={{
             flex: 1,
             minWidth: 0,
@@ -318,25 +359,25 @@ const AppLayout = ({ currentUser, onUpdateUserAvatar, onLogout }) => {
             justifyContent: 'center',
             background: 'none',
             border: 'none',
-            color: location.pathname === '/receipt-generator' ? '#4ade80' : '#bccabb',
+            color: location.pathname === '/transactions' ? '#4ade80' : '#bccabb',
             cursor: 'pointer',
             padding: '4px 0',
           }}
         >
-          <PrinterOutlined style={{ fontSize: 20 }} />
+          <SwapOutlined style={{ fontSize: 20 }} />
           <span style={{ fontSize: 10, fontWeight: 700, marginTop: 3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%' }}>
-            Receipt
+            Transactions
           </span>
         </button>
 
         {/* 3. Floating FAB (+) */}
-        <div style={{ flexShrink: 0, width: 56, display: 'flex', justifyContent: 'center', position: 'relative', top: -14 }}>
+        <div style={{ flexShrink: 0, width: 52, display: 'flex', justifyContent: 'center', position: 'relative', top: -14 }}>
           <button
             onClick={() => navigate('/transactions')}
             className="hero-glow"
             style={{
-              width: 50,
-              height: 50,
+              width: 48,
+              height: 48,
               borderRadius: '50%',
               backgroundColor: '#4ade80',
               border: '3px solid #0e150f',
@@ -354,9 +395,9 @@ const AppLayout = ({ currentUser, onUpdateUserAvatar, onLogout }) => {
           </button>
         </div>
 
-        {/* 4. Stats */}
+        {/* 4. Categories */}
         <button
-          onClick={() => navigate('/analytics')}
+          onClick={() => navigate('/categories')}
           style={{
             flex: 1,
             minWidth: 0,
@@ -366,20 +407,20 @@ const AppLayout = ({ currentUser, onUpdateUserAvatar, onLogout }) => {
             justifyContent: 'center',
             background: 'none',
             border: 'none',
-            color: location.pathname === '/analytics' ? '#4ade80' : '#bccabb',
+            color: location.pathname === '/categories' ? '#4ade80' : '#bccabb',
             cursor: 'pointer',
             padding: '4px 0',
           }}
         >
-          <BarChartOutlined style={{ fontSize: 20 }} />
+          <TagsOutlined style={{ fontSize: 20 }} />
           <span style={{ fontSize: 10, fontWeight: 700, marginTop: 3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%' }}>
-            Stats
+            Categories
           </span>
         </button>
 
-        {/* 5. Avatar / Profile */}
+        {/* 5. More Menu */}
         <button
-          onClick={() => setUploadModalOpen(true)}
+          onClick={() => setMoreMenuOpen(true)}
           style={{
             flex: 1,
             minWidth: 0,
@@ -389,17 +430,209 @@ const AppLayout = ({ currentUser, onUpdateUserAvatar, onLogout }) => {
             justifyContent: 'center',
             background: 'none',
             border: 'none',
-            color: '#bccabb',
+            color: (location.pathname === '/receipt-generator' || location.pathname === '/analytics' || location.pathname === '/users') ? '#4ade80' : '#bccabb',
             cursor: 'pointer',
             padding: '4px 0',
           }}
         >
-          <CloudUploadOutlined style={{ fontSize: 20 }} />
+          <AppstoreOutlined style={{ fontSize: 20 }} />
           <span style={{ fontSize: 10, fontWeight: 700, marginTop: 3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%' }}>
-            Avatar
+            More
           </span>
         </button>
       </nav>
+
+      {/* ── Slide-up Glassmorphic Drawer for Mobile "More" Menu ── */}
+      <Drawer
+        title={
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#4ade80' }}>
+            <AppstoreOutlined style={{ fontSize: 22 }} />
+            <span style={{ fontWeight: 800, fontSize: 18 }}>Iskawarqab Mobile Menu</span>
+          </div>
+        }
+        placement="bottom"
+        onClose={() => setMoreMenuOpen(false)}
+        open={moreMenuOpen}
+        height="auto"
+        styles={{
+          body: { backgroundColor: '#06110C', padding: '20px 16px 40px 16px' },
+          header: { backgroundColor: '#0e150f', borderColor: '#234532' },
+        }}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {/* Receipt Generator */}
+          <div
+            onClick={() => { setMoreMenuOpen(false); navigate('/receipt-generator'); }}
+            style={{
+              padding: '14px 18px',
+              borderRadius: 16,
+              backgroundColor: 'rgba(74, 222, 128, 0.1)',
+              border: '1px solid rgba(74, 222, 128, 0.25)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              cursor: 'pointer',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+              <PrinterOutlined style={{ color: '#4ade80', fontSize: 22 }} />
+              <div>
+                <div style={{ color: '#ffffff', fontWeight: 800, fontSize: 15 }}>Receipt Generator</div>
+                <div style={{ color: '#bccabb', fontSize: 12 }}>Generate printable financial statements</div>
+              </div>
+            </div>
+            <RightOutlined style={{ color: '#4ade80' }} />
+          </div>
+
+          {/* Analytics & Stats */}
+          <div
+            onClick={() => { setMoreMenuOpen(false); navigate('/analytics'); }}
+            style={{
+              padding: '14px 18px',
+              borderRadius: 16,
+              backgroundColor: 'rgba(56, 189, 248, 0.1)',
+              border: '1px solid rgba(56, 189, 248, 0.25)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              cursor: 'pointer',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+              <BarChartOutlined style={{ color: '#38bdf8', fontSize: 22 }} />
+              <div>
+                <div style={{ color: '#ffffff', fontWeight: 800, fontSize: 15 }}>Analytics & Reports</div>
+                <div style={{ color: '#bccabb', fontSize: 12 }}>Detailed charts & financial metrics</div>
+              </div>
+            </div>
+            <RightOutlined style={{ color: '#38bdf8' }} />
+          </div>
+
+          {/* Admin User Management */}
+          {isAdmin && (
+            <>
+              <div
+                onClick={() => { setMoreMenuOpen(false); navigate('/admin'); }}
+                style={{
+                  padding: '14px 18px',
+                  borderRadius: 16,
+                  backgroundColor: 'rgba(250, 204, 21, 0.12)',
+                  border: '1px solid rgba(250, 204, 21, 0.3)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  cursor: 'pointer',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                  <CrownOutlined style={{ color: '#facc15', fontSize: 22 }} />
+                  <div>
+                    <div style={{ color: '#ffffff', fontWeight: 800, fontSize: 15 }}>👑 Admin Super Panel</div>
+                    <div style={{ color: '#bccabb', fontSize: 12 }}>Xog-ururinta & xukumidda system-ka</div>
+                  </div>
+                </div>
+                <RightOutlined style={{ color: '#facc15' }} />
+              </div>
+
+              <div
+                onClick={() => { setMoreMenuOpen(false); navigate('/users'); }}
+                style={{
+                  padding: '14px 18px',
+                  borderRadius: 16,
+                  backgroundColor: 'rgba(234, 179, 8, 0.1)',
+                  border: '1px solid rgba(234, 179, 8, 0.25)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  cursor: 'pointer',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                  <UserOutlined style={{ color: '#eab308', fontSize: 22 }} />
+                  <div>
+                    <div style={{ color: '#ffffff', fontWeight: 800, fontSize: 15 }}>User Management (Admin)</div>
+                    <div style={{ color: '#bccabb', fontSize: 12 }}>Manage application users & roles</div>
+                  </div>
+                </div>
+                <RightOutlined style={{ color: '#eab308' }} />
+              </div>
+            </>
+          )}
+
+
+          {/* Upload Profile Avatar */}
+          <div
+            onClick={() => { setMoreMenuOpen(false); setUploadModalOpen(true); }}
+            style={{
+              padding: '14px 18px',
+              borderRadius: 16,
+              backgroundColor: 'rgba(192, 132, 252, 0.1)',
+              border: '1px solid rgba(192, 132, 252, 0.25)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              cursor: 'pointer',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+              <CloudUploadOutlined style={{ color: '#c084fc', fontSize: 22 }} />
+              <div>
+                <div style={{ color: '#ffffff', fontWeight: 800, fontSize: 15 }}>Upload Profile Photo</div>
+                <div style={{ color: '#bccabb', fontSize: 12 }}>Cloudinary avatar upload</div>
+              </div>
+            </div>
+            <RightOutlined style={{ color: '#c084fc' }} />
+          </div>
+
+          {/* Profile & Security Settings */}
+          <div
+            onClick={() => { setMoreMenuOpen(false); setSecurityModalOpen(true); }}
+            style={{
+              padding: '14px 18px',
+              borderRadius: 16,
+              backgroundColor: 'rgba(74, 222, 128, 0.08)',
+              border: '1px solid rgba(74, 222, 128, 0.2)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              cursor: 'pointer',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+              <SafetyCertificateOutlined style={{ color: '#4ade80', fontSize: 22 }} />
+              <div>
+                <div style={{ color: '#ffffff', fontWeight: 800, fontSize: 15 }}>Profile & Security Settings</div>
+                <div style={{ color: '#bccabb', fontSize: 12 }}>Update password & credentials</div>
+              </div>
+            </div>
+            <RightOutlined style={{ color: '#4ade80' }} />
+          </div>
+
+          {/* Logout */}
+          <div
+            onClick={() => { setMoreMenuOpen(false); if (onLogout) onLogout(); navigate('/login'); }}
+            style={{
+              padding: '14px 18px',
+              borderRadius: 16,
+              backgroundColor: 'rgba(255, 180, 171, 0.08)',
+              border: '1px solid rgba(255, 180, 171, 0.25)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              cursor: 'pointer',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+              <LogoutOutlined style={{ color: '#ffb4ab', fontSize: 22 }} />
+              <div>
+                <div style={{ color: '#ffb4ab', fontWeight: 800, fontSize: 15 }}>Ka bax (Logout)</div>
+                <div style={{ color: '#bccabb', fontSize: 12 }}>Sign out of your session</div>
+              </div>
+            </div>
+            <RightOutlined style={{ color: '#ffb4ab' }} />
+          </div>
+        </div>
+      </Drawer>
 
       {/* Cloudinary Upload Modal */}
       <CloudinaryUploadModal

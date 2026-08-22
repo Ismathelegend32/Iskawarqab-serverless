@@ -1,6 +1,7 @@
 import axios from 'axios';
 
-const API_BASE_URL = 'http://localhost:3000';
+const API_BASE_URL = import.meta.env.VITE_API_URL || '';
+
 
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
@@ -56,6 +57,14 @@ export const categoryService = {
     const response = await apiClient.get('/catagory');
     return response.data?.data || response.data || [];
   },
+  getByUserId: async (userId) => {
+    const response = await apiClient.get('/catagory');
+    const all = response.data?.data || response.data || [];
+    return all.filter((c) => {
+      const cUserId = typeof c.userId === 'object' ? c.userId?._id : c.userId;
+      return String(cUserId) === String(userId);
+    });
+  },
   create: async (categoryData) => {
     const response = await apiClient.post('/catagory', categoryData);
     return response.data;
@@ -75,6 +84,14 @@ export const transactionService = {
   getAll: async () => {
     const response = await apiClient.get('/transection');
     return response.data?.data || response.data || [];
+  },
+  getByUserId: async (userId) => {
+    const response = await apiClient.get(`/transection?userId=${userId}`);
+    return response.data?.data || response.data || [];
+  },
+  getStats: async () => {
+    const response = await apiClient.get('/transection/stats');
+    return response.data;
   },
   create: async (transactionData) => {
     const response = await apiClient.post('/transection', transactionData);
@@ -99,15 +116,18 @@ export const aiService = {
     });
     return response.data;
   },
-  parseQuickText: async (text) => {
-    const response = await apiClient.post('/api/v1/ai/quick-parse', { text });
+  parseQuickText: async (text, model = null) => {
+    const response = await apiClient.post('/api/v1/ai/quick-parse', { text, model });
     return response.data;
   },
-  getFinancialAdvisory: async (spendingData) => {
-    const response = await apiClient.post('/api/v1/ai/advisory', { spendingData });
+  getFinancialAdvisory: async (spendingData, model = null) => {
+    const response = await apiClient.post('/api/v1/ai/advisory', { spendingData, model });
+    return response.data;
+  },
+  deepReasoning: async (prompt, model = null) => {
+    const response = await apiClient.post('/api/v1/ai/deep-reasoning', { prompt, model });
     return response.data;
   },
 };
 
 export default apiClient;
-

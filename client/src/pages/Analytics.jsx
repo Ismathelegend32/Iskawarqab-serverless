@@ -14,6 +14,8 @@ import {
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, AreaChart, Area } from 'recharts';
 import { categoryService, transactionService } from '../services/api';
 import AIAdvisoryWidget from '../components/AIAdvisoryWidget';
+import AIDeepReasoningWidget from '../components/AIDeepReasoningWidget';
+
 
 const COLORS = ['#4ade80', '#ffb4ab', '#ffb47f', '#38bdf8', '#a855f7', '#f43f5e', '#eab308'];
 
@@ -320,7 +322,18 @@ const Analytics = ({ currentUser }) => {
             </Col>
           </Row>
 
-          {/* AI Financial Coach Widget */}
+          {/* AI Financial Strategy Deep Reasoning (Agent 4) */}
+          <AIDeepReasoningWidget
+            currentUser={currentUser}
+            spendingContext={{
+              totalIncome,
+              totalExpense,
+              totalSavings,
+              netBalance: netLiquidCash,
+            }}
+          />
+
+          {/* AI Financial Coach Widget (Agent 3) */}
           <AIAdvisoryWidget
             totalIncome={totalIncome}
             totalExpense={totalExpense}
@@ -334,5 +347,6 @@ const Analytics = ({ currentUser }) => {
     </div>
   );
 };
+
 
 export default Analytics;

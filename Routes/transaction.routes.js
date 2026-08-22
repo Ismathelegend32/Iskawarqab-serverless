@@ -1,7 +1,8 @@
 const express = require("express");
 const router = express.Router();
-const { Get, Post, Put, Delete } = require("../controller/transaction.controller");
+const { Get, GetStats, Post, Put, Delete } = require("../controller/transaction.controller");
 
+router.get("/stats", GetStats);  // Admin system stats — MUST be before /:id routes
 router.get("/", Get);
 router.post("/", Post);
 router.put("/:id", Put);

@@ -34,20 +34,26 @@ app.get('/api/health', (req, res) => {
   res.status(200).json({ status: 'ok', message: 'Iskawarqab Serverless API is active' });
 });
 
-// Route Registrations (both legacy and /api/ prefixed paths for full backwards compatibility)
+// Route Registrations (legacy, /api/ and /api/v1/ prefixed paths for 100% Vercel compatibility)
 app.use('/users', userRoutes);
 app.use('/api/users', userRoutes);
+app.use('/api/v1/users', userRoutes);
 
 app.use('/catagory', catagoryrouter);
 app.use('/api/catagory', catagoryrouter);
+app.use('/api/v1/catagory', catagoryrouter);
 app.use('/api/categories', catagoryrouter);
+app.use('/api/v1/categories', catagoryrouter);
 
 app.use('/transection', transectionrouter);
 app.use('/api/transection', transectionrouter);
+app.use('/api/v1/transection', transectionrouter);
 app.use('/api/transactions', transectionrouter);
+app.use('/api/v1/transactions', transectionrouter);
 
 app.use('/api/v1/ai', aiRoutes);
-app.use('/api/v1/transactions', aiRoutes);
+app.use('/api/ai', aiRoutes);
+
 
 // Error handling middleware for invalid JSON payloads
 app.use((err, req, res, next) => {

@@ -28,6 +28,9 @@ import {
   SafetyCertificateOutlined,
   RestOutlined,
   ExclamationCircleOutlined,
+  EditOutlined,
+  KeyOutlined,
+  SaveOutlined,
 } from '@ant-design/icons';
 import { userService } from '../services/api';
 
@@ -36,15 +39,21 @@ const Users = ({ activeUser, onSelectActiveUser }) => {
   const [loading, setLoading] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [activeTab, setActiveTab] = useState('active'); // 'active' | 'pending' | 'deleted'
+
+  // Create User Modal State
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [createLoading, setCreateLoading] = useState(false);
-
   const [createForm] = Form.useForm();
+
+  // Edit User Modal State
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [editingUser, setEditingUser] = useState(null);
+  const [editLoading, setEditLoading] = useState(false);
+  const [editForm] = Form.useForm();
 
   const fetchUsers = async () => {
     setLoading(true);
     try {
-      // Fetch all users
       const data = await userService.getAll('all');
       setUsers(Array.isArray(data) ? data : []);
     } catch (err) {
@@ -133,29 +142,70 @@ const Users = ({ activeUser, onSelectActiveUser }) => {
     }
   };
 
+  // Open Edit User Modal
+  const openEditModal = (user) => {
+    setEditingUser(user);
+    editForm.setFieldsValue({
+      name: user.name,
+      email: user.email,
+      role: user.role || 'user',
+      isApproved: user.isApproved !== undefined ? user.isApproved : true,
+      password: '',
+    });
+    setEditModalOpen(true);
+  };
+
+  // Submit Edit User
+  const handleEditUserSubmit = async (values) => {
+    setEditLoading(true);
+    try {
+      const payload = {
+        name: values.name,
+        email: values.email,
+        role: values.role,
+        isApproved: values.isApproved,
+      };
+      if (values.password && values.password.trim()) {
+        payload.password = values.password.trim();
+      }
+
+      await userService.update(editingUser._id, payload);
+      message.success(`Xogta ${values.name} waa la cusbooneysiiyay!`);
+      setEditModalOpen(false);
+      setEditingUser(null);
+      fetchUsers();
+    } catch (err) {
+      console.error('Failed to update user:', err);
+      message.error(err.response?.data?.error || 'Cillad ayaa ka dhacday cusbooneysiinta user-ka');
+    } finally {
+      setEditLoading(false);
+    }
+  };
+
   const handleCreateUserSubmit = async (values) => {
     setCreateLoading(true);
     try {
       await userService.create({
         ...values,
-        isApproved: true, // Admin created users are auto-approved
+        isApproved: true,
       });
-      message.success('User cusub ayaa la abuuray oo la approved gareeyay!');
-      setCreateModalOpen(false);
+      message.success('User cusub ayaa la abuuray si guul leh!');
       createForm.resetFields();
+      setCreateModalOpen(false);
       fetchUsers();
     } catch (err) {
-      message.error(err.response?.data?.error || 'Cillad ayaa ka dhacday abuuridda user-ka');
+      console.error('Failed to create user:', err);
+      message.error(err.response?.data?.error || 'Cillad ayaa ka dhacday abuurista user-ka');
     } finally {
       setCreateLoading(false);
     }
   };
 
+  // Table Columns
   const columns = [
     {
       title: 'User Profile',
-      dataIndex: 'name',
-      key: 'name',
+      key: 'user',
       render: (_, record) => (
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <Avatar
@@ -258,6 +308,15 @@ const Users = ({ activeUser, onSelectActiveUser }) => {
                 Approve User
               </Button>
 
+              <Button
+                size="small"
+                icon={<EditOutlined />}
+                onClick={() => openEditModal(record)}
+                style={{ borderRadius: 8, borderColor: '#38bdf8', color: '#38bdf8', backgroundColor: 'rgba(56, 189, 248, 0.08)' }}
+              >
+                Edit
+              </Button>
+
               <Popconfirm
                 title="Ma dhab ayaa in loo diado user-kan?"
                 onConfirm={() => handleSoftDelete(record._id)}
@@ -272,9 +331,18 @@ const Users = ({ activeUser, onSelectActiveUser }) => {
           );
         }
 
-        // Active user actions
+        // Active user actions (Edit + Recycle Bin)
         return (
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <Button
+              size="small"
+              icon={<EditOutlined />}
+              onClick={() => openEditModal(record)}
+              style={{ borderRadius: 8, borderColor: '#38bdf8', color: '#38bdf8', backgroundColor: 'rgba(56, 189, 248, 0.08)', fontWeight: 700 }}
+            >
+              Edit User
+            </Button>
+
             {!isSelf && (
               <Popconfirm
                 title="User-kan ma u dirtaa Recycle Bin?"
@@ -296,7 +364,7 @@ const Users = ({ activeUser, onSelectActiveUser }) => {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-      {/* Header section with responsive flex container */}
+      {/* Header section */}
       <div className="responsive-header">
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -306,144 +374,211 @@ const Users = ({ activeUser, onSelectActiveUser }) => {
             </h1>
           </div>
           <p style={{ color: '#bccabb', fontSize: 14, marginTop: 4 }}>
-            Kala maamul approval-ka users-ka, role-yada, iyo Recycle Bin (Soft Delete & Restore).
+            Kala maamul approval-ka users-ka, role-yada, edit xogta, iyo Recycle Bin.
           </p>
         </div>
 
         <Button
           type="primary"
-          size="large"
           icon={<UserAddOutlined />}
+          size="large"
           onClick={() => setCreateModalOpen(true)}
           style={{
-            borderRadius: 12,
+            borderRadius: 14,
             backgroundColor: '#4ade80',
             color: '#06110c',
             fontWeight: 800,
           }}
         >
-          + Add New User
+          Add New User
         </Button>
       </div>
 
-      {/* Tabs & Search controls */}
-      <Card className="glass-panel" style={{ borderRadius: 20, padding: '16px 20px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16 }}>
-          <Tabs
-            activeKey={activeTab}
-            onChange={setActiveTab}
-            items={[
-              {
-                key: 'active',
-                label: (
-                  <span style={{ fontWeight: 700 }}>
-                    👥 Active Users <Badge count={countActive} overflowCount={99} style={{ backgroundColor: '#4ade80', color: '#06110c' }} />
-                  </span>
-                ),
-              },
-              {
-                key: 'pending',
-                label: (
-                  <span style={{ fontWeight: 700 }}>
-                    ⏳ Pending Approval <Badge count={countPending} overflowCount={99} style={{ backgroundColor: '#fa8c16' }} />
-                  </span>
-                ),
-              },
-              {
-                key: 'deleted',
-                label: (
-                  <span style={{ fontWeight: 700 }}>
-                    🗑️ Recycle Bin <Badge count={countDeleted} overflowCount={99} style={{ backgroundColor: '#ff4d4f' }} />
-                  </span>
-                ),
-              },
-            ]}
-          />
+      {/* Main Glassmorphic Card */}
+      <Card
+        className="glass-panel"
+        style={{
+          borderRadius: 24,
+          background: 'linear-gradient(135deg, rgba(14, 21, 15, 0.95) 0%, rgba(6, 17, 12, 0.98) 100%)',
+          border: '1px solid rgba(74, 222, 128, 0.2)',
+        }}
+      >
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, flexWrap: 'wrap', gap: 16 }}>
+          {/* Custom Navigation Tabs */}
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <button
+              onClick={() => setActiveTab('active')}
+              style={{
+                padding: '8px 16px',
+                borderRadius: 12,
+                border: 'none',
+                backgroundColor: activeTab === 'active' ? 'rgba(74, 222, 128, 0.15)' : 'transparent',
+                color: activeTab === 'active' ? '#4ade80' : '#bccabb',
+                fontWeight: activeTab === 'active' ? 700 : 500,
+                fontSize: 14,
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+              }}
+            >
+              <CheckCircleOutlined /> Active Users <Badge count={countActive} overflowCount={99} style={{ backgroundColor: '#4ade80', color: '#06110c' }} />
+            </button>
 
+            <button
+              onClick={() => setActiveTab('pending')}
+              style={{
+                padding: '8px 16px',
+                borderRadius: 12,
+                border: 'none',
+                backgroundColor: activeTab === 'pending' ? 'rgba(250, 204, 21, 0.15)' : 'transparent',
+                color: activeTab === 'pending' ? '#facc15' : '#bccabb',
+                fontWeight: activeTab === 'pending' ? 700 : 500,
+                fontSize: 14,
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+              }}
+            >
+              <ExclamationCircleOutlined /> Pending Approval <Badge count={countPending} overflowCount={99} style={{ backgroundColor: '#facc15', color: '#06110c' }} />
+            </button>
+
+            <button
+              onClick={() => setActiveTab('deleted')}
+              style={{
+                padding: '8px 16px',
+                borderRadius: 12,
+                border: 'none',
+                backgroundColor: activeTab === 'deleted' ? 'rgba(255, 77, 79, 0.15)' : 'transparent',
+                color: activeTab === 'deleted' ? '#ff4d4f' : '#bccabb',
+                fontWeight: activeTab === 'deleted' ? 700 : 500,
+                fontSize: 14,
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+              }}
+            >
+              <RestOutlined /> Recycle Bin <Badge count={countDeleted} overflowCount={99} style={{ backgroundColor: '#ff4d4f', color: '#ffffff' }} />
+            </button>
+          </div>
+
+          {/* Search Bar */}
           <Input
             prefix={<SearchOutlined style={{ color: '#869486' }} />}
-            placeholder="Kee raadisaa magaca ama email-ka…"
+            placeholder="Kee raadisaa magaca ama email-ka..."
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
-            style={{ width: 280, borderRadius: 12, backgroundColor: '#0e150f', borderColor: '#234532', color: '#dde5da' }}
+            style={{
+              width: 260,
+              borderRadius: 12,
+              backgroundColor: '#06110c',
+              borderColor: '#234532',
+              color: '#dde5da',
+            }}
           />
         </div>
 
-        {/* Table rendering with horizontal scroll for small mobile screens */}
-        <div className="responsive-table-wrapper" style={{ marginTop: 16 }}>
-          <Table
-            columns={columns}
-            dataSource={filteredUsers}
-            rowKey="_id"
-            loading={loading}
-            pagination={{ pageSize: 8 }}
-            scroll={{ x: 750 }}
-          />
-        </div>
+        {/* Users Table */}
+        <Table
+          columns={columns}
+          dataSource={filteredUsers}
+          rowKey="_id"
+          loading={loading}
+          pagination={{ pageSize: 8 }}
+          scroll={{ x: 800 }}
+          style={{
+            backgroundColor: 'transparent',
+          }}
+        />
       </Card>
 
-      {/* Create User Modal */}
+      {/* ── CREATE USER MODAL ── */}
       <Modal
-        title={<span style={{ color: '#dde5da', fontWeight: 800 }}>Abuur User Cusub (Admin Creation)</span>}
+        title={<span style={{ color: '#4ade80', fontWeight: 800 }}>➕ Abuur User Cusub</span>}
         open={createModalOpen}
         onCancel={() => setCreateModalOpen(false)}
         footer={null}
-        destroyOnHidden
       >
         <Form form={createForm} layout="vertical" onFinish={handleCreateUserSubmit} style={{ marginTop: 16 }}>
-          <Form.Item
-            name="name"
-            label={<span style={{ color: '#dde5da' }}>Magaca Buuxa</span>}
-            rules={[{ required: true, message: 'Fadlan geli magaca buuxa' }]}
-          >
-            <Input prefix={<UserOutlined />} placeholder="e.g. Ahmed Ali" size="large" style={{ borderRadius: 10 }} />
+          <Form.Item label="Magaca Buuxa" name="name" rules={[{ required: true, message: 'Fadlan geli magaca' }]}>
+            <Input prefix={<UserOutlined />} placeholder="e.g. Ali Ahmed" style={{ borderRadius: 10 }} />
           </Form.Item>
 
-          <Form.Item
-            name="email"
-            label={<span style={{ color: '#dde5da' }}>Email Address</span>}
-            rules={[
-              { required: true, message: 'Fadlan geli email' },
-              { type: 'email', message: 'Email-ku waa inuu sax yahay' },
-            ]}
-          >
-            <Input prefix={<MailOutlined />} placeholder="user@example.com" size="large" style={{ borderRadius: 10 }} />
+          <Form.Item label="Email" name="email" rules={[{ required: true, type: 'email', message: 'Fadlan geli email sax ah' }]}>
+            <Input prefix={<MailOutlined />} placeholder="ali@example.com" style={{ borderRadius: 10 }} />
           </Form.Item>
 
-          <Form.Item
-            name="password"
-            label={<span style={{ color: '#dde5da' }}>Password</span>}
-            rules={[
-              { required: true, message: 'Fadlan geli password' },
-              { min: 6, message: 'Password-ku waa inuu 6 xaraf ka badan yahay' },
-            ]}
-          >
-            <Input.Password placeholder="******" size="large" style={{ borderRadius: 10 }} />
+          <Form.Item label="Password" name="password" rules={[{ required: true, min: 6, message: 'Password-ku waa inuu 6 ka badan yahay' }]}>
+            <Input.Password placeholder="******" style={{ borderRadius: 10 }} />
           </Form.Item>
 
-          <Form.Item
-            name="role"
-            label={<span style={{ color: '#dde5da' }}>Role</span>}
-            initialValue="user"
-          >
-            <Select size="large" style={{ borderRadius: 10 }}>
+          <Form.Item label="Role-ka User-ka" name="role" initialValue="user">
+            <Select style={{ borderRadius: 10 }}>
               <Select.Option value="user">👤 Standard User</Select.Option>
               <Select.Option value="admin">👑 Super Admin</Select.Option>
             </Select>
           </Form.Item>
 
-          <Form.Item style={{ marginBottom: 0, marginTop: 24 }}>
-            <Button
-              type="primary"
-              htmlType="submit"
-              loading={createLoading}
-              block
-              size="large"
-              style={{ borderRadius: 12, backgroundColor: '#4ade80', color: '#06110c', fontWeight: 800 }}
-            >
-              Abuur & Approve Gareey User-ka
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 24 }}>
+            <Button onClick={() => setCreateModalOpen(false)} style={{ borderRadius: 10 }}>
+              Kansal
             </Button>
+            <Button type="primary" htmlType="submit" loading={createLoading} style={{ backgroundColor: '#4ade80', color: '#06110c', fontWeight: 800, borderRadius: 10 }}>
+              Abuur User-ka
+            </Button>
+          </div>
+        </Form>
+      </Modal>
+
+      {/* ── EDIT USER MODAL ── */}
+      <Modal
+        title={
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#38bdf8' }}>
+            <EditOutlined />
+            <span style={{ fontWeight: 800 }}>Cusbooneysii Xogta User-ka ({editingUser?.name})</span>
+          </div>
+        }
+        open={editModalOpen}
+        onCancel={() => setEditModalOpen(false)}
+        footer={null}
+      >
+        <Form form={editForm} layout="vertical" onFinish={handleEditUserSubmit} style={{ marginTop: 16 }}>
+          <Form.Item label="Magaca Buuxa" name="name" rules={[{ required: true, message: 'Fadlan geli magaca' }]}>
+            <Input prefix={<UserOutlined />} placeholder="e.g. Ali Ahmed" style={{ borderRadius: 10 }} />
           </Form.Item>
+
+          <Form.Item label="Email" name="email" rules={[{ required: true, type: 'email', message: 'Fadlan geli email sax ah' }]}>
+            <Input prefix={<MailOutlined />} placeholder="ali@example.com" style={{ borderRadius: 10 }} />
+          </Form.Item>
+
+          <Form.Item label="Password Cusub (Hadii aad rabto in aad beddesho shuruud ma aha)" name="password">
+            <Input.Password prefix={<KeyOutlined />} placeholder="Geli password cusub..." style={{ borderRadius: 10 }} />
+          </Form.Item>
+
+          <Form.Item label="Role-ka User-ka" name="role" rules={[{ required: true }]}>
+            <Select style={{ borderRadius: 10 }}>
+              <Select.Option value="user">👤 Standard User</Select.Option>
+              <Select.Option value="admin">👑 Super Admin</Select.Option>
+            </Select>
+          </Form.Item>
+
+          <Form.Item label="Approval Status" name="isApproved">
+            <Select style={{ borderRadius: 10 }}>
+              <Select.Option value={true}>🟢 Approved & Active</Select.Option>
+              <Select.Option value={false}>🟡 Pending Approval</Select.Option>
+            </Select>
+          </Form.Item>
+
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 24 }}>
+            <Button onClick={() => setEditModalOpen(false)} style={{ borderRadius: 10 }}>
+              Kansal
+            </Button>
+            <Button type="primary" htmlType="submit" loading={editLoading} icon={<SaveOutlined />} style={{ backgroundColor: '#38bdf8', color: '#06110c', fontWeight: 800, borderRadius: 10 }}>
+              Kaydi Isbeddelka
+            </Button>
+          </div>
         </Form>
       </Modal>
     </div>

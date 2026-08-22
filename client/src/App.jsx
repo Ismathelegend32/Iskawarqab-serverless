@@ -13,6 +13,7 @@ import Categories from './pages/Categories';
 import Users from './pages/Users';
 import Analytics from './pages/Analytics';
 import ReceiptGenerator from './pages/ReceiptGenerator';
+import AdminPanel from './pages/AdminPanel';
 
 function App() {
   const [currentUser, setCurrentUser] = useState(() => {
@@ -109,6 +110,18 @@ function App() {
                 element={
                   isAdmin ? (
                     <Users activeUser={currentUser} onSelectActiveUser={handleLoginSuccess} />
+                  ) : (
+                    <Navigate to="/dashboard" replace />
+                  )
+                }
+              />
+
+              {/* Admin Super Panel */}
+              <Route
+                path="/admin"
+                element={
+                  isAdmin ? (
+                    <AdminPanel currentUser={currentUser} />
                   ) : (
                     <Navigate to="/dashboard" replace />
                   )

@@ -86,53 +86,72 @@ const QuickTextAIInput = ({ currentUser, categories = [], onTransactionAdded }) 
         boxShadow: '0 8px 32px rgba(0, 0, 0, 0.37)',
       }}
     >
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+      {/* Card Header — flex-col to prevent model tag overflow */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 14 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: 1 }}>
+            <div
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: 10,
+                backgroundColor: 'rgba(74, 222, 128, 0.15)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#4ade80',
+                fontSize: 18,
+                flexShrink: 0,
+              }}
+            >
+              <ThunderboltOutlined />
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <h3 style={{ color: '#ffffff', fontSize: 15, fontWeight: 800, margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', display: 'flex', alignItems: 'center', gap: 6 }}>
+                <ThunderboltOutlined style={{ color: '#4ade80' }} /> Geli Macaamiisha Degdeg ah
+              </h3>
+              <span style={{ color: '#bccabb', fontSize: 11, display: 'block', marginTop: 2 }}>
+                Ku qor si fudud: "15$ qado" ama "300$ mushaharka"
+              </span>
+            </div>
+
+          </div>
+
+          {/* Model Badge — compact, won't overflow */}
           <div
             style={{
-              width: 38,
-              height: 38,
-              borderRadius: 12,
-              backgroundColor: 'rgba(74, 222, 128, 0.15)',
               display: 'flex',
               alignItems: 'center',
-              justifyContent: 'center',
-              color: '#4ade80',
-              fontSize: 20,
+              gap: 4,
+              padding: '4px 8px',
+              borderRadius: 8,
+              backgroundColor: 'rgba(74, 222, 128, 0.1)',
+              border: '1px solid rgba(74, 222, 128, 0.2)',
+              flexShrink: 0,
+              maxWidth: 120,
             }}
           >
-            <ThunderboltOutlined />
-          </div>
-          <div>
-            <h3 style={{ color: '#ffffff', fontSize: 16, fontWeight: 800, margin: 0 }}>
-              AI Quick Transaction Entry
-            </h3>
-            <span style={{ color: '#bccabb', fontSize: 12 }}>
-              Ku qor fariin gaaban (e.g. "15$ qado" ama "300$ salary deposit")
+            <RocketOutlined style={{ color: '#4ade80', fontSize: 11, flexShrink: 0 }} />
+            <span
+              style={{
+                color: '#4ade80',
+                fontWeight: 700,
+                fontSize: 10,
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+              }}
+            >
+              LFM 2.5
             </span>
           </div>
         </div>
-
-        <Tag
-          color="success"
-          style={{
-            borderRadius: 10,
-            padding: '2px 10px',
-            fontWeight: 700,
-            fontSize: 11,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 4,
-          }}
-        >
-          <RocketOutlined /> Model: LFM 2.5 Instruct / Llama 3.2 3B
-        </Tag>
       </div>
 
       {/* Input Bar */}
-      <form onSubmit={handleParseText} style={{ display: 'flex', gap: 10 }}>
+      <form onSubmit={handleParseText} style={{ display: 'flex', gap: 8 }}>
         <Input
-          placeholder='Geli fariinta (e.g. "15$ qado" ama "300$ salary deposit")...'
+          placeholder='"15$ qado" ama "300$ mushaharka"...'
           value={textInput}
           onChange={(e) => setTextInput(e.target.value)}
           size="large"
@@ -143,6 +162,8 @@ const QuickTextAIInput = ({ currentUser, categories = [], onTransactionAdded }) 
             borderColor: '#234532',
             color: '#dde5da',
             fontSize: 14,
+            flex: 1,
+            minWidth: 0,
           }}
         />
         <Button
@@ -156,10 +177,10 @@ const QuickTextAIInput = ({ currentUser, categories = [], onTransactionAdded }) 
             backgroundColor: '#4ade80',
             color: '#06110c',
             fontWeight: 800,
-            padding: '0 24px',
+            flexShrink: 0,
           }}
         >
-          Parse Entry
+          {loading ? '' : 'Parse'}
         </Button>
       </form>
 

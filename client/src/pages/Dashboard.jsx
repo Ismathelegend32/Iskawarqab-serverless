@@ -179,25 +179,58 @@ const Dashboard = ({ currentUser }) => {
     message.success(`Goal-ka "${newGoalName}" waa la abuuray!`);
   };
 
+  // Detect mobile screen width for responsive drawer placement
+  const [isMobile, setIsMobile] = React.useState(window.innerWidth < 768);
+  React.useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       {/* ── 1. CLEAN TOP HEADER ── */}
-      <div className="responsive-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16 }}>
-        <div>
-          <h1 style={{ fontSize: 30, fontWeight: 800, color: '#ffffff', margin: 0, letterSpacing: '-0.02em' }}>
-            Welcome back, <span style={{ color: '#4ade80' }}>{currentUser?.name || 'Ismacil'}</span> 👋
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'flex-start',
+          flexWrap: 'wrap',
+          gap: 12,
+        }}
+      >
+        <div style={{ minWidth: 0 }}>
+          <h1
+            style={{
+              fontSize: isMobile ? 22 : 30,
+              fontWeight: 800,
+              color: '#ffffff',
+              margin: 0,
+              letterSpacing: '-0.02em',
+              lineHeight: 1.3,
+            }}
+          >
+            Welcome back, <span style={{ color: '#4ade80' }}>{currentUser?.name?.split(' ')[0] || 'Ismacil'}</span> 👋
           </h1>
-          <p style={{ color: '#bccabb', fontSize: 14, marginTop: 4 }}>
-            Here's your financial overview for August.
+          <p style={{ color: '#bccabb', fontSize: 13, marginTop: 4, marginBottom: 0 }}>
+            Xaaladda maaliyadeed — Ogosto 2026
           </p>
         </div>
 
-        <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+        {/* Action Buttons — stacked on mobile */}
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: isMobile ? 'column' : 'row',
+            gap: 8,
+            width: isMobile ? '100%' : 'auto',
+          }}
+        >
           {isAdmin && (
             <Segmented
               options={[
-                { label: 'My Wallet', value: 'mine' },
-                { label: 'System All', value: 'all' },
+                { label: 'Lacagtayda', value: 'mine' },
+                { label: 'Dhammaan', value: 'all' },
               ]}
               value={viewScope}
               onChange={setViewScope}
@@ -205,11 +238,12 @@ const Dashboard = ({ currentUser }) => {
             />
           )}
 
-          {/* Compact ✨ Ask Iskawarqab AI button */}
+          {/* ✨ Ask Iskawarqab AI */}
           <Button
             className="hero-glow"
             icon={<ThunderboltOutlined style={{ color: '#4ade80' }} />}
-            size="large"
+            size={isMobile ? 'middle' : 'large'}
+            block={isMobile}
             onClick={() => setAiDrawerOpen(true)}
             style={{
               borderRadius: 14,
@@ -224,7 +258,8 @@ const Dashboard = ({ currentUser }) => {
 
           <Button
             icon={<CameraOutlined />}
-            size="large"
+            size={isMobile ? 'middle' : 'large'}
+            block={isMobile}
             onClick={() => setReceiptModalOpen(true)}
             style={{
               borderRadius: 14,
@@ -234,13 +269,14 @@ const Dashboard = ({ currentUser }) => {
               fontWeight: 700,
             }}
           >
-            Scan Receipt
+            📷 Scan Receipt
           </Button>
 
           <Button
             type="primary"
             icon={<PlusOutlined />}
-            size="large"
+            size={isMobile ? 'middle' : 'large'}
+            block={isMobile}
             onClick={handleOpenModal}
             style={{
               borderRadius: 14,
@@ -250,7 +286,7 @@ const Dashboard = ({ currentUser }) => {
               boxShadow: '0 0 20px rgba(74, 222, 128, 0.3)',
             }}
           >
-            + Add Transaction
+            + Ku Dar
           </Button>
         </div>
       </div>
@@ -742,21 +778,26 @@ const Dashboard = ({ currentUser }) => {
         </>
       )}
 
-      {/* Drawer for ✨ Ask Iskawarqab AI */}
+      {/* Drawer for ✨ Ask Iskawarqab AI — Bottom on mobile, Right on desktop */}
       <Drawer
         title={
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#4ade80' }}>
             <ThunderboltOutlined style={{ fontSize: 20 }} />
-            <span style={{ fontWeight: 800 }}>Ask Iskawarqab AI</span>
+            <span style={{ fontWeight: 800, fontSize: 16 }}>⚡ Iskawarqab AI Coach</span>
           </div>
         }
-        placement="right"
+        placement={isMobile ? 'bottom' : 'right'}
         onClose={() => setAiDrawerOpen(false)}
         open={aiDrawerOpen}
-        width={480}
-        styles={{ body: { backgroundColor: '#06110C' }, header: { backgroundColor: '#0e150f', borderColor: '#234532' } }}
+        height={isMobile ? '88vh' : undefined}
+        width={isMobile ? undefined : 500}
+        styles={{
+          body: { backgroundColor: '#06110C', padding: '16px', overflowY: 'auto' },
+          header: { backgroundColor: '#0e150f', borderColor: '#234532' },
+          wrapper: { borderRadius: isMobile ? '20px 20px 0 0' : '0' },
+        }}
       >
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <QuickTextAIInput currentUser={currentUser} categories={userCategories} onTransactionAdded={fetchData} />
           <AIAdvisoryWidget totalIncome={totalIncome} totalExpense={totalExpense} totalSavings={totalSavings} netBalance={totalBalance} categories={userCategories} transactions={userTransactions} />
         </div>

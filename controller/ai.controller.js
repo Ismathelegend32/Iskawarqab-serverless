@@ -165,7 +165,7 @@ Rules:
  */
 const parseQuickText = async (req, res) => {
   try {
-    const { text } = req.body;
+    const { text, model: modelOverride } = req.body;
 
     if (!text || typeof text !== 'string' || !text.trim()) {
       return res.status(400).json({ success: false, message: 'Qoraalka fariinta waa loo baahan yahay' });
@@ -212,7 +212,7 @@ JSON:
       { role: 'user', content: `User Input: "${text.trim()}"\nJSON:` },
     ];
 
-    const models = [
+    let defaultModels = [
       'liquid/lfm-2.5-2.6b:free',
       'meta-llama/llama-3.2-3b-instruct',
       'nvidia/nemotron-3.5-lightning:free',
@@ -221,6 +221,7 @@ JSON:
       'google/gemini-2.5-flash',
       'openai/gpt-4o-mini',
     ];
+    const models = modelOverride ? [modelOverride, ...defaultModels] : defaultModels;
 
     let parsedData = null;
     let modelUsed = 'LiquidAI LFM2.5-2.6B';
@@ -277,7 +278,7 @@ JSON:
  */
 const getFinancialAdvisory = async (req, res) => {
   try {
-    const { spendingData } = req.body;
+    const { spendingData, model: modelOverride } = req.body;
 
     const defaultSpendingData = spendingData || {
       totalIncome: 0,
@@ -288,35 +289,42 @@ const getFinancialAdvisory = async (req, res) => {
       categoriesBreakdown: [],
     };
 
-    // === ORIGINAL PROMPT (Agent 3) ===
-    const systemPrompt = `You are "Iskawarqab AI", an empathetic yet smart personal finance coach inside the Iskawarqab app.
+    // === AGENT 3: AI Financial Coach — Af-Somali (Natural Language) ===
+    const systemPrompt = `Adiga waxaad tahay "Iskawarqab AI", macallin maaliyadeed oo khibrad leh oo shaqeeya app-ka Iskawarqab.
 
-Analyze the user's monthly spending data provided in JSON format and output structured insights:
+Waxaad falanqeynaysaa xogta kharashka iyo dakhliga ee isticmaalaha, kadibna ku siinaysaa talo maaliyadeed oo qiimo leh.
+
+Soo celi kaliya JSON sax ah oo u dhigma qaabkan hoose. Ha isticmaalin markdown, ha ku qorin wax kale oo aan JSON ahayn:
 
 {
-  "summary": "Short 2-sentence breakdown of overall financial health",
-  "alerts": ["Warning or highlight 1", "Warning or highlight 2"],
+  "summary": "Laba jumlood oo kooban oo sharxa xaaladda guud ee maaliyadda, si fudud oo Soomaali dabiici ah",
+  "alerts": [
+    "Digniin kooban oo muhiim ah, Soomaali",
+    "Xusuus-qor kale oo maaliyadeed, Soomaali"
+  ],
   "actionableSteps": [
-    "Specific actionable tip to save money",
-    "Specific tip on budget allocation"
+    "Talo dhaqan-geli karo oo aad ku badbaadineyso lacag, Soomaali",
+    "Talo ku saabsan sida miisaaniyadda loo hagaajiyo, Soomaali"
   ],
   "tone": "encouraging"
 }
 
-Guidelines:
-- Keep recommendations realistic and actionable.
-- Be clear, friendly, and concise.
-- Focus on budget optimization and wealth growth.`;
+Xeerarka muhiimka ah:
+- MARKA KOOWAAD: Qor dhammaan qoraallada (summary, alerts, actionableSteps) Af-Soomaali oo DABIICI AH. Ha isticmaalin ereyada Ingiriisiga si toos ah.
+- Tusaale wanaagsan: "Kharashkaaga wuxuu ka sarreeyay dakhligaaga" MA AHAN "Kharashkaagu waa over budget"
+- Tusaale wanaagsan: "Qorshe miisaaniyad joogto ah" MA AHAN "Emergency fund plan"
+- Ha ahaanin adag; ahaow saaxiibtinimo laakiin xirfad leh.
+- Talooyinku waa inay yihiin kuwo la fulin karo.`;
 
     const messages = [
       { role: 'system', content: systemPrompt },
       {
         role: 'user',
-        content: `User Monthly Spending Data:\n${JSON.stringify(defaultSpendingData, null, 2)}\n\nProvide financial advisory JSON:`,
+        content: `Xogta Kharashka iyo Dakhliga ee Isticmaalaha (JSON):\n${JSON.stringify(defaultSpendingData, null, 2)}\n\nFalanqee oo soo celi JSON-ka Af-Soomaali ah:`,
       },
     ];
 
-    const models = [
+    let defaultModels3 = [
       'z-ai/glm-5.2',
       'nvidia/nemotron-3-ultra-550b-a55b:free',
       'nvidia/nemotron-3-super-120b-a12b:free',
@@ -326,6 +334,7 @@ Guidelines:
       'google/gemini-2.5-flash',
       'openai/gpt-4o-mini',
     ];
+    const models = modelOverride ? [modelOverride, ...defaultModels3] : defaultModels3;
 
     let parsedData = null;
     let modelUsed = 'Z.ai GLM 5.2 / Nemotron 3 Ultra';
@@ -340,9 +349,9 @@ Guidelines:
       const exp = defaultSpendingData.totalExpense || 0;
       const sav = defaultSpendingData.totalSavings || 0;
 
-      let summaryText = 'Xaaladaada maaliyadeed waa taagan tahay. Waxaad samaysay dakhli fiican, laakiin kormeer joogto ah ka hays kharashaadkaaga.';
-      let alert1 = 'Hubi in kharashaadkaaga Food & Shopping aysan ka badanin 30% dakhligaaga.';
-      let alert2 = 'Akaonkaaga kaydka waa mid kor u socda, sii wad ilaalinta miisaaniyadda.';
+      let summaryText = 'Xaaladaada maaliyadeed waa taagan tahay. Waxaad samaysay dakhli fiican, laakiin kormeer joogto ah ka hays kharashaadkaaga bishan.';
+      let alert1 = 'Hubi in kharashaadkaaga Cuntada iyo Wax-iibsigu aysan dhaafin 30% dakhligaaga.';
+      let alert2 = 'Akaonkaaga kaydka waa mid kor u socda, sii wad ilaalinta miisaaniyadda maaliyadeed.';
 
       if (exp > inc && inc > 0) {
         summaryText = 'Digtoonaan: Kharashkaaga bishan wuxuu ka badan yahay dakhligaaga soo galay. Waxaa haboon in aad yareyso kharashaadka aan muhiimka ahayn.';
@@ -353,8 +362,8 @@ Guidelines:
         summary: summaryText,
         alerts: [alert1, alert2],
         actionableSteps: [
-          'Set aside at least 20% of monthly income directly into emergency savings.',
-          'Review recurring monthly bills and eliminate unused subscriptions.',
+          'Dhig ugu yaraan 20% dakhligaaga bishii akaonkaaga kaydka kheyraadka degdega ah (emergency savings).',
+          'Dib u eeg biilasha bishii oo jooji subscriptions-ka iyo kharashaadka aan muhiimka ahayn.',
         ],
         tone: 'encouraging',
       };
@@ -383,37 +392,61 @@ Guidelines:
  */
 const getDeepReasoning = async (req, res) => {
   try {
-    const { query, financialContext } = req.body;
+    const { query, financialContext, prompt: promptInput, model: modelOverride } = req.body;
+    const userQuery = promptInput || query || 'Sideen u hagaajin karaa kaydka maaliyadeed ee bishii?';
 
-    const systemPrompt = `You are the Deep Financial Reasoning Agent for Iskawarqab.
-Perform step-by-step reasoning for savings goals, debt reduction, and budget optimization.
+    const systemPrompt = `Adiga waxaad tahay AI-ga Deep Financial Reasoning Agent oo shaqeeya barnaamijka Iskawarqab.
+Shaqadaadu waa inaad tallaabo-tallaabo (step-by-step reasoning logic) u falanqeyso su'aalaha maaliyadeed, kaydka, deymaha, iyo miisaaniyadda isticmaalaha.
 
-Return strictly JSON:
+Xeerarka Muhiimka ah:
+- Dhammaan qoraallada ("reasoningSteps" iyo "recommendation") waa inaad ku qortaa AF-SOOMAALI NODIIF AH OO DABIICI AH.
+- Ha ku qorin ereyo Ingiriis ah ama qoraal kakan.
+- Soo celi KALIYA JSON sax ah oo qaabkan hoose ah (ha ku darin markdown ama text kale):
+
 {
   "reasoningSteps": [
-    "Step 1: Analyze current cash flow ratios",
-    "Step 2: Identify spending bottlenecks"
+    "Tallaabada 1: Falanqee dakhliga iyo kharashka ka baxaya",
+    "Tallaabada 2: Garaac oo jooji kharashaadka aan muhiimka ahayn",
+    "Tallaabada 3: U dhig 20% dakhliga kaydka degdega ah"
   ],
-  "recommendation": "Final clear actionable advice for the user"
+  "recommendation": "Talo-bixinta ugu dambaysa oo xeeldheer oo Af-Soomaali ah"
 }`;
 
     const messages = [
       { role: 'system', content: systemPrompt },
       {
         role: 'user',
-        content: `Query: ${query || 'How to optimize my monthly savings?'}\nContext: ${JSON.stringify(financialContext || {})}`,
+        content: `Su'aasha Isticmaalaha: "${userQuery}"\nXogta Maaliyadda (Context): ${JSON.stringify(financialContext || {})}\n\nFalanqee oo soo celi JSON-ka Af-Soomaali ah:`,
       },
     ];
 
-    const models = [
+    let defaultModels4 = [
       'liquid/lfm-2.5-2.6b:free',
       'nvidia/nemotron-3.5-lightning:free',
       'stealth/ox-alpha',
       'google/gemini-2.5-flash',
+      'z-ai/glm-5.2',
     ];
+    const models = modelOverride ? [modelOverride, ...defaultModels4] : defaultModels4;
 
-    const { content, modelUsed } = await callOpenRouter(models, messages, 0.2, 1000);
-    const parsedData = cleanAndParseJSON(content);
+    let parsedData = null;
+    let modelUsed = 'Deep Reasoning Agent';
+
+    try {
+      const { content, modelUsed: used } = await callOpenRouter(models, messages, 0.2, 1000);
+      modelUsed = used;
+      parsedData = cleanAndParseJSON(content);
+    } catch (aiErr) {
+      console.warn('Fallback to local deep reasoning engine:', aiErr.message);
+      parsedData = {
+        reasoningSteps: [
+          'Tallaabada 1: Falanqee saamiga dakhliga iyo kharashka bishii soo gala',
+          'Tallaabada 2: Calaamadee oo yarey kharashaadka cuntada iyo wax-iibsiga aan daruuriga ahayn',
+          'Tallaabada 3: Qorshee hab joogto ah oo aad 20% dakhligaaga ugu wareejineyso akaonka kaydka',
+        ],
+        recommendation: `Waxaa lagu talinayaa in aad marka hore joojiso kharashaadka aan muhiimka ahayn si aad u gaarto yoolkaaga maaliyadeed: "${userQuery}".`,
+      };
+    }
 
     return res.status(200).json({
       success: true,
@@ -424,6 +457,7 @@ Return strictly JSON:
     return res.status(500).json({ success: false, message: error.message });
   }
 };
+
 
 module.exports = {
   parseReceipt,

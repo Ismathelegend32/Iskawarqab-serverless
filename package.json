@@ -6,8 +6,11 @@
   "scripts": {
     "start": "node Server.js",
     "dev": "nodemon Server.js",
-    "seed": "node seedAdmin.js"
+    "seed": "node seedAdmin.js",
+    "build": "cd client && npm install && npm run build",
+    "vercel-build": "cd client && npm install && npm run build"
   },
+
   "keywords": [],
   "author": "",
   "license": "ISC",
