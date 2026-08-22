@@ -73,9 +73,21 @@ const Dashboard = ({ currentUser }) => {
         userService.getAll(),
       ]);
 
-      if (transRes.status === 'fulfilled') setTransactions(transRes.value || []);
-      if (catRes.status === 'fulfilled') setCategories(catRes.value || []);
-      if (userRes.status === 'fulfilled') setUsers(userRes.value || []);
+      if (transRes.status === 'fulfilled') {
+        const val = transRes.value;
+        const list = Array.isArray(val) ? val : (val?.data || val?.transactions || []);
+        setTransactions(list);
+      }
+      if (catRes.status === 'fulfilled') {
+        const val = catRes.value;
+        const list = Array.isArray(val) ? val : (val?.data || val?.categories || []);
+        setCategories(list);
+      }
+      if (userRes.status === 'fulfilled') {
+        const val = userRes.value;
+        const list = Array.isArray(val) ? val : (val?.data || val?.users || []);
+        setUsers(list);
+      }
     } catch (err) {
       console.error('Error fetching dashboard data:', err);
     } finally {
@@ -88,7 +100,8 @@ const Dashboard = ({ currentUser }) => {
   }, []);
 
   // Filter data for logged-in user (or system all for Admin)
-  const userCategories = categories.filter((c) => {
+  const catArray = Array.isArray(categories) ? categories : [];
+  const userCategories = catArray.filter((c) => {
     const cUserId = typeof c.userId === 'object' ? c.userId?._id : c.userId;
     if (!isAdmin || viewScope === 'mine') {
       return String(cUserId) === String(currentUser?._id);
@@ -96,13 +109,15 @@ const Dashboard = ({ currentUser }) => {
     return true;
   });
 
-  const userTransactions = transactions.filter((t) => {
+  const txArray = Array.isArray(transactions) ? transactions : [];
+  const userTransactions = txArray.filter((t) => {
     const tUserId = typeof t.userId === 'object' ? t.userId?._id : t.userId;
     if (!isAdmin || viewScope === 'mine') {
       return String(tUserId) === String(currentUser?._id);
     }
     return true;
   });
+
 
   // Calculate Balance, Income, Expense, Savings per User Requirements
   const calcIncome = userCategories

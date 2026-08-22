@@ -31,9 +31,9 @@ const Transactions = ({ currentUser }) => {
         categoryService.getAll(),
         userService.getAll(),
       ]);
-      setTransactions(transData || []);
-      setCategories(catData || []);
-      setUsers(userData || []);
+      setTransactions(Array.isArray(transData) ? transData : (transData?.data || transData?.transactions || []));
+      setCategories(Array.isArray(catData) ? catData : (catData?.data || catData?.categories || []));
+      setUsers(Array.isArray(userData) ? userData : (userData?.data || userData?.users || []));
     } catch (err) {
       message.error('Cillad ayaa dhacday markii la soo jiidayay transactions-ka');
     } finally {
@@ -46,17 +46,22 @@ const Transactions = ({ currentUser }) => {
   }, []);
 
   // Filter transactions by user scope & search query
-  const displayTransactions = transactions.filter((t) => {
+  const txList = Array.isArray(transactions) ? transactions : [];
+  const catList = Array.isArray(categories) ? categories : [];
+  const userList = Array.isArray(users) ? users : [];
+
+  const displayTransactions = txList.filter((t) => {
     const uId = typeof t.userId === 'object' ? t.userId?._id : t.userId;
     if (!isAdmin || viewScope === 'mine') {
       if (String(uId) !== String(currentUser?._id)) return false;
     }
     const catId = typeof t.categoryId === 'object' ? t.categoryId?._id : t.categoryId;
-    const cat = categories.find((c) => c._id === catId);
-    const user = users.find((u) => u._id === uId);
+    const cat = catList.find((c) => c._id === catId);
+    const user = userList.find((u) => u._id === uId);
     const text = `${t.amount} ${cat?.cat_name || ''} ${user?.name || ''}`.toLowerCase();
     return text.includes(searchText.toLowerCase());
   });
+
 
   const handleOpenModal = (record = null) => {
     setEditingTransaction(record);

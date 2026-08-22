@@ -55,7 +55,8 @@ const Users = ({ activeUser, onSelectActiveUser }) => {
     setLoading(true);
     try {
       const data = await userService.getAll('all');
-      setUsers(Array.isArray(data) ? data : []);
+      const uList = Array.isArray(data) ? data : (data?.data || data?.users || []);
+      setUsers(uList);
     } catch (err) {
       console.error('Failed to fetch users:', err);
       message.error('Cillad ayaa ka dhacday soo qaadashada users-ka');
@@ -69,7 +70,9 @@ const Users = ({ activeUser, onSelectActiveUser }) => {
   }, []);
 
   // Filter users based on tab & search text
-  const filteredUsers = users.filter((u) => {
+  const uArray = Array.isArray(users) ? users : [];
+
+  const filteredUsers = uArray.filter((u) => {
     const matchesSearch =
       (u.name || '').toLowerCase().includes(searchText.toLowerCase()) ||
       (u.email || '').toLowerCase().includes(searchText.toLowerCase());
@@ -86,9 +89,10 @@ const Users = ({ activeUser, onSelectActiveUser }) => {
     return !u.isDeleted && u.isApproved;
   });
 
-  const countPending = users.filter((u) => !u.isDeleted && !u.isApproved).length;
-  const countDeleted = users.filter((u) => Boolean(u.isDeleted)).length;
-  const countActive = users.filter((u) => !u.isDeleted && u.isApproved).length;
+  const countPending = uArray.filter((u) => !u.isDeleted && !u.isApproved).length;
+  const countDeleted = uArray.filter((u) => Boolean(u.isDeleted)).length;
+  const countActive = uArray.filter((u) => !u.isDeleted && u.isApproved).length;
+
 
   // Actions
   const handleApprove = async (id) => {

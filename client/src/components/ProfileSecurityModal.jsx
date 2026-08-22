@@ -23,14 +23,15 @@ const ProfileSecurityModal = ({ visible, onClose, currentUser, onUserUpdated }) 
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 600;
 
   useEffect(() => {
-    if (currentUser) {
+    if (visible && currentUser) {
       form.setFieldsValue({
         name: currentUser.name,
         email: currentUser.email,
       });
       setAvatarUrl(currentUser.avatarUrl || '');
     }
-  }, [currentUser, form]);
+  }, [visible, currentUser, form]);
+
 
   const handleUpdateProfile = async (values) => {
     if (!currentUser?._id) return;

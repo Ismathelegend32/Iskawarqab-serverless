@@ -35,8 +35,8 @@ const Analytics = ({ currentUser }) => {
           categoryService.getAll(),
           transactionService.getAll(),
         ]);
-        setCategories(catData || []);
-        setTransactions(transData || []);
+        setCategories(Array.isArray(catData) ? catData : (catData?.data || catData?.categories || []));
+        setTransactions(Array.isArray(transData) ? transData : (transData?.data || transData?.transactions || []));
       } catch (err) {
         console.error('Error loading analytics:', err);
       } finally {
@@ -48,7 +48,8 @@ const Analytics = ({ currentUser }) => {
   }, []);
 
   // Filter categories by scope
-  const userCategories = categories.filter((c) => {
+  const catArray = Array.isArray(categories) ? categories : [];
+  const userCategories = catArray.filter((c) => {
     const cUserId = typeof c.userId === 'object' ? c.userId?._id : c.userId;
     if (!isAdmin || viewScope === 'mine') {
       return String(cUserId) === String(currentUser?._id);
@@ -56,13 +57,15 @@ const Analytics = ({ currentUser }) => {
     return true;
   });
 
-  const userTransactions = transactions.filter((t) => {
+  const txArray = Array.isArray(transactions) ? transactions : [];
+  const userTransactions = txArray.filter((t) => {
     const tUserId = typeof t.userId === 'object' ? t.userId?._id : t.userId;
     if (!isAdmin || viewScope === 'mine') {
       return String(tUserId) === String(currentUser?._id);
     }
     return true;
   });
+
 
   // Category breakdown for Pie chart
   const categoryData = userCategories.map((c, idx) => ({

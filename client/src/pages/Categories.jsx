@@ -24,8 +24,8 @@ const Categories = ({ currentUser }) => {
         categoryService.getAll(),
         userService.getAll(),
       ]);
-      setCategories(catData || []);
-      setUsers(userData || []);
+      setCategories(Array.isArray(catData) ? catData : (catData?.data || catData?.categories || []));
+      setUsers(Array.isArray(userData) ? userData : (userData?.data || userData?.users || []));
     } catch (err) {
       message.error('Cillad ayaa dhacday markii la soo jiidayay categories-ka');
     } finally {
@@ -38,13 +38,15 @@ const Categories = ({ currentUser }) => {
   }, []);
 
   // Filter categories by user scope
-  const displayCategories = categories.filter((c) => {
+  const catList = Array.isArray(categories) ? categories : [];
+  const displayCategories = catList.filter((c) => {
     if (!isAdmin || viewScope === 'mine') {
       const cUserId = typeof c.userId === 'object' ? c.userId?._id : c.userId;
       return String(cUserId) === String(currentUser?._id);
     }
     return true; // Admin viewing 'all'
   });
+
 
   const handleOpenModal = (record = null) => {
     setEditingCategory(record);

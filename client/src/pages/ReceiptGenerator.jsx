@@ -39,8 +39,16 @@ const ReceiptGenerator = ({ currentUser }) => {
         transactionService.getAll(),
         categoryService.getAll(),
       ]);
-      if (transRes.status === 'fulfilled') setTransactions(transRes.value || []);
-      if (catRes.status === 'fulfilled') setCategories(catRes.value || []);
+      if (transRes.status === 'fulfilled') {
+        const val = transRes.value;
+        const txList = Array.isArray(val) ? val : (val?.data || val?.transactions || []);
+        setTransactions(txList);
+      }
+      if (catRes.status === 'fulfilled') {
+        const val = catRes.value;
+        const catList = Array.isArray(val) ? val : (val?.data || val?.categories || []);
+        setCategories(catList);
+      }
     } catch (err) {
       console.error('Error fetching data for receipt generator:', err);
     } finally {
@@ -53,13 +61,15 @@ const ReceiptGenerator = ({ currentUser }) => {
   }, []);
 
   // Filter transactions according to current user & selected filters
-  const userTransactions = transactions.filter((t) => {
+  const txArray = Array.isArray(transactions) ? transactions : [];
+  const userTransactions = txArray.filter((t) => {
     const tUserId = typeof t.userId === 'object' ? t.userId?._id : t.userId;
     if (currentUser?.role !== 'admin') {
       return String(tUserId) === String(currentUser?._id);
     }
     return true;
   });
+
 
   const filteredTransactions = userTransactions.filter((t) => {
     const catId = typeof t.categoryId === 'object' ? t.categoryId?._id : t.categoryId;

@@ -14,13 +14,16 @@ const AIAdvisoryWidget = ({ totalIncome = 0, totalExpense = 0, totalSavings = 0,
   const fetchAdvisory = async () => {
     setLoading(true);
     try {
+      const safeTx = Array.isArray(transactions) ? transactions : [];
+      const safeCat = Array.isArray(categories) ? categories : [];
+
       const spendingData = {
         totalIncome,
         totalExpense,
         totalSavings,
         netBalance,
-        recentTransactionsCount: transactions.length,
-        categoriesBreakdown: categories.map((c) => ({
+        recentTransactionsCount: safeTx.length,
+        categoriesBreakdown: safeCat.map((c) => ({
           name: c.cat_name,
           amount: c.amount,
           type: c.type,
@@ -28,6 +31,7 @@ const AIAdvisoryWidget = ({ totalIncome = 0, totalExpense = 0, totalSavings = 0,
       };
 
       const res = await aiService.getFinancialAdvisory(spendingData);
+
       if (res.success && res.data) {
         setAdvisory(res.data);
         setModelLabel(res.modelUsed || '');
