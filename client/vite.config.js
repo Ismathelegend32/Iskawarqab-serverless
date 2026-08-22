@@ -9,7 +9,18 @@ export default defineConfig({
       '/api': {
         target: 'http://localhost:3000',
         changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/api/, ''),
+      },
+      '/users': {
+        target: 'http://localhost:3000',
+        changeOrigin: true,
+      },
+      '/catagory': {
+        target: 'http://localhost:3000',
+        changeOrigin: true,
+      },
+      '/transection': {
+        target: 'http://localhost:3000',
+        changeOrigin: true,
       },
     },
   },

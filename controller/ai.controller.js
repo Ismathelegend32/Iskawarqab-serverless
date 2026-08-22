@@ -14,6 +14,7 @@ const callOpenRouter = async (modelCandidates, messages, temperature = 0.2, maxT
           'HTTP-Referer': 'http://localhost:3000',
           'X-Title': 'Iskawarqab App',
         },
+        signal: AbortSignal.timeout(6000),
         body: JSON.stringify({
           model: model,
           messages: messages,
@@ -21,6 +22,7 @@ const callOpenRouter = async (modelCandidates, messages, temperature = 0.2, maxT
           max_tokens: maxTokens,
         }),
       });
+
 
       if (!response.ok) {
         const errorText = await response.text();
