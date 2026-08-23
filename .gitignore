@@ -1,5 +1,10 @@
 node_modules/
 gitignore
+.env
+.env.development.local
+.env.test.local
+.env.production.local
+flutter_app/
 # Logs
 logs
 *.log
